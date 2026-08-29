@@ -352,15 +352,27 @@ export const PlayerScreen: React.FC<PlayerScreenProps> = ({
 
             {/* 프로그레스 바 & 타임스탬프 */}
             <div className="space-y-1.5">
-              <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden cursor-pointer">
+              <div 
+                className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden cursor-pointer relative group"
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const clickX = e.clientX - rect.left;
+                  const newPercentage = Math.max(0, Math.min(1, clickX / rect.width));
+                  const newProgress = Math.floor(currentTrack.durationSeconds * newPercentage);
+                  setSession(prev => ({
+                    ...prev,
+                    progressSeconds: newProgress
+                  }));
+                }}
+              >
                 <div
-                  className="bg-gradient-to-r from-teal-400 to-cyan-400 h-full rounded-full transition-all"
+                  className="bg-gradient-to-r from-teal-400 to-cyan-400 h-full rounded-full transition-all group-hover:opacity-90"
                   style={{
                     width: `${Math.min(100, (session.progressSeconds / currentTrack.durationSeconds) * 100)}%`
                   }}
                 />
               </div>
-              <div className="flex justify-between text-[11px] text-slate-400 font-mono">
+              <div className="flex justify-between text-[11px] text-slate-400 font-mono px-1">
                 <span>{formatTime(session.progressSeconds)}</span>
                 <span>{currentTrack.duration}</span>
               </div>

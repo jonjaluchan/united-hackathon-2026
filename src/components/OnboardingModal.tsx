@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { UserProfile, TimeSlot, SceneryPreference } from '../types';
 import { KOREAN_TIME_SLOTS } from '../services/koreanTimeService';
+import { KOREAN_GEO_DATABASE } from '../services/koreanGeoService';
 import { 
   MapPin, 
   Clock, 
@@ -14,7 +15,8 @@ import {
   Waves,
   Compass,
   X,
-  Sparkles
+  Sparkles,
+  ChevronDown
 } from 'lucide-react';
 
 interface OnboardingModalProps {
@@ -22,16 +24,6 @@ interface OnboardingModalProps {
   onComplete: (profile: UserProfile) => void;
   onClose?: () => void;
 }
-
-const POPULAR_REGIONS = [
-  '부산광역시 해운대구',
-  '부산광역시 수영구',
-  '부산광역시 남구',
-  '서울특별시 마포구',
-  '서울특별시 영등포구',
-  '강원도 강릉시',
-  '제주특별자치도 제주시',
-];
 
 export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   initialProfile,
@@ -90,8 +82,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-300">
-      <div className="relative w-full max-w-lg bg-[#0c0c14] border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-indigo-950/50 text-[#E0E0E6] overflow-hidden">
+    <div className="absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-300">
+      <div className="relative w-full bg-[#0c0c14] border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-indigo-950/50 text-[#E0E0E6] overflow-hidden">
         {/* 장식용 글로우 배경 */}
         <div className="absolute top-0 right-0 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -200,32 +192,26 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     <MapPin className="w-3.5 h-3.5 text-indigo-400" />
                     거주 지역 (산책 중심지)
                   </span>
-                  <span className="text-[11px] text-gray-500 font-normal">시/구 단위 입력</span>
+                  <span className="text-[11px] text-gray-500 font-normal">지역 선택</span>
                 </label>
-                <input
-                  type="text"
-                  value={profile.region || ''}
-                  onChange={e => setProfile({ ...profile, region: e.target.value })}
-                  placeholder="예: 서울 마포구, 부산 해운대구 등"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-sm text-gray-100 placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition-colors"
-                  required
-                />
-
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {POPULAR_REGIONS.map(reg => (
-                    <button
-                      type="button"
-                      key={reg}
-                      onClick={() => setProfile({ ...profile, region: reg })}
-                      className={`px-2 py-0.5 rounded-lg text-[11px] border transition-colors ${
-                        profile.region === reg
-                          ? 'bg-indigo-950 border-indigo-500 text-indigo-300 font-medium'
-                          : 'bg-black/30 border-white/10 text-gray-400 hover:text-gray-200'
-                      }`}
-                    >
-                      {reg.split(' ').slice(0, 2).join(' ')}
-                    </button>
-                  ))}
+                
+                <div className="relative">
+                  <select
+                    value={profile.region || ''}
+                    onChange={e => setProfile({ ...profile, region: e.target.value })}
+                    className="w-full appearance-none px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-sm text-gray-100 placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition-colors cursor-pointer"
+                    required
+                  >
+                    <option value="" disabled className="bg-slate-900 text-slate-500">
+                      지역을 선택해주세요
+                    </option>
+                    {KOREAN_GEO_DATABASE.map(db => (
+                      <option key={`${db.city} ${db.district}`} value={`${db.city} ${db.district}`} className="bg-slate-900 text-white">
+                        {db.city} {db.district}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                 </div>
               </div>
             </div>

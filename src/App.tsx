@@ -207,112 +207,114 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-teal-500 selection:text-white">
-      {/* 상단 네비게이션 헤더 */}
-      <Navbar
-        userProfile={userProfile}
-        isAmbientPlaying={isAmbientPlaying}
-        onToggleAmbient={handleToggleAmbient}
-        onNavigateProfile={() => setCurrentTab('profile')}
-        onNavigateHome={() => setCurrentTab('home')}
-      />
+    <div className="min-h-screen bg-black flex items-center justify-center font-sans text-slate-100 selection:bg-teal-500 selection:text-white">
+      <div className="w-full max-w-[430px] h-[100dvh] sm:h-[850px] sm:max-h-[95vh] sm:rounded-[40px] bg-slate-950 flex flex-col relative shadow-2xl sm:border-[8px] border-slate-800 overflow-hidden transform-gpu">
+        {/* 상단 네비게이션 헤더 */}
+        <Navbar
+          userProfile={userProfile}
+          isAmbientPlaying={isAmbientPlaying}
+          onToggleAmbient={handleToggleAmbient}
+          onNavigateProfile={() => setCurrentTab('profile')}
+          onNavigateHome={() => setCurrentTab('home')}
+        />
 
-      {/* 메인 화면 컨테이너 */}
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-5">
-        {currentTab === 'home' && (
-          <HomeScreen
-            userProfile={userProfile}
-            onStartQuickWalk={handleStartQuickWalk}
-            onSelectCourse={handleSelectCourse}
-            onNavigateMood={() => setCurrentTab('mood')}
-            onNavigateProfile={() => setCurrentTab('profile')}
-            onNavigateMap={(course) => {
-              if (course) setCurrentCourse(course);
-              setCurrentTab('map');
-            }}
-            onSelectPlaylist={(pl) => {
-              const course = PRESET_WALK_COURSES.find(c => c.id === pl.courseId) || PRESET_WALK_COURSES[0];
-              handlePlaySavedPlaylist(course, pl);
-            }}
-          />
-        )}
+        {/* 메인 화면 컨테이너 */}
+        <main className="flex-1 w-full overflow-y-auto overflow-x-hidden px-4 py-5 pb-24">
+          {currentTab === 'home' && (
+            <HomeScreen
+              userProfile={userProfile}
+              onStartQuickWalk={handleStartQuickWalk}
+              onSelectCourse={handleSelectCourse}
+              onNavigateMood={() => setCurrentTab('mood')}
+              onNavigateProfile={() => setCurrentTab('profile')}
+              onNavigateMap={(course) => {
+                if (course) setCurrentCourse(course);
+                setCurrentTab('map');
+              }}
+              onSelectPlaylist={(pl) => {
+                const course = PRESET_WALK_COURSES.find(c => c.id === pl.courseId) || PRESET_WALK_COURSES[0];
+                handlePlaySavedPlaylist(course, pl);
+              }}
+            />
+          )}
 
-        {currentTab === 'map' && (
-          <WalkMapScreen
-            userProfile={userProfile}
-            currentCourse={currentCourse}
-            onSelectCourse={(course) => {
-              setCurrentCourse(course);
-            }}
-            onStartWalkWithCourse={(course) => {
-              handleSelectCourse(course);
-            }}
-            onNavigateProfile={() => setCurrentTab('profile')}
-            isPlayingMusic={isMusicPlaying}
-          />
-        )}
+          {currentTab === 'map' && (
+            <WalkMapScreen
+              userProfile={userProfile}
+              currentCourse={currentCourse}
+              onSelectCourse={(course) => {
+                setCurrentCourse(course);
+              }}
+              onStartWalkWithCourse={(course) => {
+                handleSelectCourse(course);
+              }}
+              onNavigateProfile={() => setCurrentTab('profile')}
+              isPlayingMusic={isMusicPlaying}
+            />
+          )}
 
-        {currentTab === 'mood' && (
-          <MoodScreen
-            userProfile={userProfile}
-            initialMood={currentPlaylist.mood || 'breakup_sadness'}
-            onRecommendationGenerated={handleRecommendationGenerated}
-          />
-        )}
+          {currentTab === 'mood' && (
+            <MoodScreen
+              userProfile={userProfile}
+              initialMood={currentPlaylist.mood || 'breakup_sadness'}
+              onRecommendationGenerated={handleRecommendationGenerated}
+            />
+          )}
 
-        {currentTab === 'player' && (
-          <PlayerScreen
+          {currentTab === 'player' && (
+            <PlayerScreen
+              course={currentCourse}
+              playlist={currentPlaylist}
+              onUpdatePlaylist={handleUpdatePlaylist}
+              onNavigateMood={() => setCurrentTab('mood')}
+            />
+          )}
+
+          {currentTab === 'archive' && (
+            <SavedPlaylistsScreen
+              savedPlaylists={savedPlaylists}
+              onPlaySavedPlaylist={handlePlaySavedPlaylist}
+              onDeletePlaylist={handleDeletePlaylist}
+              onNavigateMood={() => setCurrentTab('mood')}
+            />
+          )}
+
+          {currentTab === 'profile' && (
+            <ProfileScreen
+              initialProfile={userProfile}
+              onSaveProfile={handleSaveProfile}
+              onOpenOnboarding={() => setShowOnboarding(true)}
+            />
+          )}
+        </main>
+
+        {/* 플레이어 화면 외에서 재생 중일 때 하단에 플로팅되는 미니 플레이어 */}
+        {currentTab !== 'player' && isMusicPlaying && (
+          <MiniPlayer
+            track={currentPlaylist.tracks[0]}
             course={currentCourse}
-            playlist={currentPlaylist}
-            onUpdatePlaylist={handleUpdatePlaylist}
-            onNavigateMood={() => setCurrentTab('mood')}
+            isPlaying={isMusicPlaying}
+            onTogglePlay={() => setIsMusicPlaying(!isMusicPlaying)}
+            onExpand={() => setCurrentTab('player')}
           />
         )}
 
-        {currentTab === 'archive' && (
-          <SavedPlaylistsScreen
-            savedPlaylists={savedPlaylists}
-            onPlaySavedPlaylist={handlePlaySavedPlaylist}
-            onDeletePlaylist={handleDeletePlaylist}
-            onNavigateMood={() => setCurrentTab('mood')}
-          />
-        )}
+        {/* 하단 탭 바 (5개 화면 탭) */}
+        <BottomNav
+          currentTab={currentTab}
+          onSelectTab={setCurrentTab}
+          isPlayingMusic={isMusicPlaying}
+        />
 
-        {currentTab === 'profile' && (
-          <ProfileScreen
+        {/* 처음 방문 시 또는 입력창 다시 보기 클릭 시 프로필 정보 입력 모달 */}
+        {showOnboarding && (
+          <OnboardingModal
             initialProfile={userProfile}
-            onSaveProfile={handleSaveProfile}
-            onOpenOnboarding={() => setShowOnboarding(true)}
+            onComplete={handleOnboardingComplete}
+            onClose={() => setShowOnboarding(false)}
           />
         )}
-      </main>
-
-      {/* 플레이어 화면 외에서 재생 중일 때 하단에 플로팅되는 미니 플레이어 */}
-      {currentTab !== 'player' && isMusicPlaying && (
-        <MiniPlayer
-          track={currentPlaylist.tracks[0]}
-          course={currentCourse}
-          isPlaying={isMusicPlaying}
-          onTogglePlay={() => setIsMusicPlaying(!isMusicPlaying)}
-          onExpand={() => setCurrentTab('player')}
-        />
-      )}
-
-      {/* 하단 탭 바 (5개 화면 탭) */}
-      <BottomNav
-        currentTab={currentTab}
-        onSelectTab={setCurrentTab}
-        isPlayingMusic={isMusicPlaying}
-      />
-
-      {/* 처음 방문 시 또는 입력창 다시 보기 클릭 시 프로필 정보 입력 모달 */}
-      {showOnboarding && (
-        <OnboardingModal
-          initialProfile={userProfile}
-          onComplete={handleOnboardingComplete}
-          onClose={() => setShowOnboarding(false)}
-        />
-      )}
+      </div>
     </div>
   );
 }

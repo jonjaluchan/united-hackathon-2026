@@ -23,7 +23,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
   onExpand,
 }) => {
   return (
-    <div className="fixed bottom-16 left-3 right-3 sm:left-auto sm:right-6 sm:w-96 z-30 animate-in slide-in-from-bottom-3">
+    <div className="absolute bottom-20 left-3 right-3 z-30 animate-in slide-in-from-bottom-3">
       <div 
         onClick={onExpand}
         className="bg-slate-900/95 backdrop-blur-md border border-teal-500/40 rounded-2xl p-2.5 shadow-2xl flex items-center justify-between gap-3 cursor-pointer hover:border-teal-400/70 transition-all group"

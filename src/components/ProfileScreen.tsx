@@ -13,10 +13,12 @@ import {
   CheckCircle2, 
   RotateCcw,
   Database,
-  Sparkles
+  Sparkles,
+  ChevronDown
 } from 'lucide-react';
 import { UserProfile, TimeSlot, SceneryPreference } from '../types';
 import { KOREAN_TIME_SLOTS, formatKoreanTimeSlot } from '../services/koreanTimeService';
+import { KOREAN_GEO_DATABASE } from '../services/koreanGeoService';
 
 interface ProfileScreenProps {
   initialProfile: UserProfile;
@@ -37,18 +39,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   useEffect(() => {
     setProfile(initialProfile);
   }, [initialProfile]);
-
-  // 시/도 및 주요 구 예시 옵션
-  const POPULAR_REGIONS = [
-    '부산광역시 해운대구',
-    '부산광역시 수영구',
-    '부산광역시 남구',
-    '서울특별시 마포구',
-    '서울특별시 영등포구',
-    '서울특별시 송파구',
-    '제주특별자치도 서귀포시',
-    '강원특별자치도 강릉시',
-  ];
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -160,33 +150,23 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </div>
 
           <div>
-            <input
-              type="text"
-              value={profile.region || ''}
-              onChange={e => setProfile({ ...profile, region: e.target.value })}
-              placeholder="예: 서울 마포구, 부산 해운대구 등"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-teal-500 transition-colors"
-              required
-            />
-          </div>
-
-          <div>
-            <span className="block text-xs text-slate-400 mb-2">빠른 지역 선택:</span>
-            <div className="flex flex-wrap gap-1.5">
-              {POPULAR_REGIONS.map(reg => (
-                <button
-                  type="button"
-                  key={reg}
-                  onClick={() => setProfile({ ...profile, region: reg })}
-                  className={`px-2.5 py-1 rounded-lg text-xs border transition-colors ${
-                    profile.region === reg
-                      ? 'bg-teal-950 border-teal-500 text-teal-300 font-semibold'
-                      : 'bg-slate-950/80 border-slate-800 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {reg}
-                </button>
-              ))}
+            <div className="relative">
+              <select
+                value={profile.region || ''}
+                onChange={e => setProfile({ ...profile, region: e.target.value })}
+                className="w-full appearance-none px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-teal-500 transition-colors cursor-pointer"
+                required
+              >
+                <option value="" disabled className="bg-slate-900 text-slate-500">
+                  지역을 선택해주세요
+                </option>
+                {KOREAN_GEO_DATABASE.map(db => (
+                  <option key={`${db.city} ${db.district}`} value={`${db.city} ${db.district}`} className="bg-slate-900 text-white">
+                    {db.city} {db.district}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
             </div>
           </div>
         </div>
