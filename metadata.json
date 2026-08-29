@@ -1,0 +1,6 @@
+{
+  "name": "사운드 스텝 (Sound Step)",
+  "description": "감정과 풍경에 맞춘 2030 맞춤형 산책 코스 및 사운드트랙 플레이리스트 큐레이션 서비스",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
